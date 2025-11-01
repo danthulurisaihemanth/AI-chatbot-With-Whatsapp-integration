@@ -1,5 +1,5 @@
 
-# 📝 BlogiVerse – A Flask Blogging Platform
+## 📝 BlogiVerse – A Flask Blogging Platform
 
 BlogiVerse is a secure, responsive, and feature-rich blogging platform built with **Flask**, **JWT**, and **Flask-Login**. It supports full blog CRUD operations, user authentication with role-based access (admin, publisher), password reset via email, search and filter functionality, and modern UI with Bootstrap.
 
