@@ -1,0 +1,115 @@
+---
+- name: Deploy Flask Blog Application
+  hosts: web
+  become: true
+  vars:
+    app_name: flask_blog
+    app_dir: /var/www/flask_blog
+    venv_dir: /var/www/flask_blog/venv
+    repo_dir: /home/ubuntu/flask_blog
+    service_name: flask_blog
+    server_name: 13.233.152.50  # change to your domain if available
+    gunicorn_port: 8000
+
+  tasks:
+    - name: Update apt and install dependencies
+      apt:
+        name:
+          - python3
+          - python3-venv
+          - python3-pip
+          - nginx
+          - git
+          - rsync
+        update_cache: yes
+
+    - name: Create app directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+
+    - name: Copy project files to server
+      synchronize:
+        src: "{{ repo_dir }}/"
+        dest: "{{ app_dir }}/"
+        rsync_opts:
+          - "--exclude=venv_backup"
+          - "--exclude=__pycache__"
+          - "--exclude=.git"
+          - "--exclude=*.pem"
+      delegate_to: localhost
+
+    - name: Create virtual environment
+      command: python3 -m venv "{{ venv_dir }}"
+      args:
+        creates: "{{ venv_dir }}/bin/activate"
+
+    - name: Install Python requirements
+      pip:
+        requirements: "{{ app_dir }}/requirements.txt"
+        virtualenv: "{{ venv_dir }}"
+
+    - name: Create Gunicorn systemd service
+      copy:
+        dest: /etc/systemd/system/{{ service_name }}.service
+        content: |
+          [Unit]
+          Description=Gunicorn instance for {{ app_name }}
+          After=network.target
+
+          [Service]
+          User=ubuntu
+          Group=www-data
+          WorkingDirectory={{ app_dir }}
+          Environment="PATH={{ venv_dir }}/bin"
+          ExecStart={{ venv_dir }}/bin/gunicorn --workers 3 --bind 127.0.0.1:{{ gunicorn_port }} wsgi:app
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Start and enable Gunicorn service
+      systemd:
+        name: "{{ service_name }}"
+        enabled: yes
+        state: restarted
+
+    - name: Configure Nginx
+      copy:
+        dest: /etc/nginx/sites-available/{{ app_name }}
+        content: |
+          server {
+              listen 80;
+              server_name {{ server_name }};
+
+              location / {
+                  proxy_pass http://127.0.0.1:{{ gunicorn_port }};
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+              }
+
+              location /static/ {
+                  alias {{ app_dir }}/static/;
+              }
+          }
+
+    - name: Enable Nginx site
+      file:
+        src: /etc/nginx/sites-available/{{ app_name }}
+        dest: /etc/nginx/sites-enabled/{{ app_name }}
+        state: link
+        force: true
+
+    - name: Remove default Nginx site (optional but clean)
+      file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+
+    - name: Restart Nginx
+      systemd:
+        name: nginx
+        state: restarted

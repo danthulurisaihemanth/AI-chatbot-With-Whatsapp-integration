@@ -70,16 +70,20 @@ source venv/bin/activate  # or venv\Scripts\activate on Windows
 pip install -r requirements.txt
 ```
 
-### 4. Setup Environment Variables (Optional)
+### 4. Setup Environment Variables
 
 ```bash
-# In .env or config.py
+# Create a .env file (see keys below) or set in your environment
 SECRET_KEY=your-secret-key
+JWT_SECRET_KEY=your-jwt-secret
+DATABASE_URL=sqlite:///blogiverse.db
 MAIL_SERVER=smtp.gmail.com
 MAIL_PORT=587
+MAIL_USE_TLS=true
 MAIL_USERNAME=your-email@gmail.com
 MAIL_PASSWORD=your-app-password
-MAIL_DEFAULT_SENDER=your-email@gmail.com
+MAIL_DEFAULT_SENDER_NAME=BlogiVerse
+MAIL_DEFAULT_SENDER_EMAIL=your-email@gmail.com
 ```
 
 ### 5. Initialize Database
@@ -93,7 +97,22 @@ flask db upgrade
 ### 6. Run the App
 
 ```bash
-python run.py
+python app.py
+```
+
+### 7. Docker
+
+Build and run:
+```bash
+docker build -t blogiverse .
+docker run -p 5000:5000 --env-file .env blogiverse
+```
+
+### 8. Procfile (Heroku/Render)
+
+Procfile is included:
+```
+web: gunicorn app:create_app() --workers 3 --threads 4 --bind 0.0.0.0:${PORT}
 ```
 
 Visit: `http://127.0.0.1:5000/`

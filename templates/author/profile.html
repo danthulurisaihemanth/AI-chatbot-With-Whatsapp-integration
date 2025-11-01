@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ author.username }} - Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <img src="{{ author.avatar_url or 'https://www.gravatar.com/avatar?d=mp' }}" class="rounded-circle mb-3" width="120" height="120"/>
+        <h4>{{ author.username }}</h4>
+        {% if author.bio %}<p class="text-muted">{{ author.bio }}</p>{% endif %}
+        <div class="d-flex justify-content-center gap-2">
+          {% if author.website_url %}<a href="{{ author.website_url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Website</a>{% endif %}
+          {% if author.twitter_url %}<a href="{{ author.twitter_url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Twitter</a>{% endif %}
+          {% if author.linkedin_url %}<a href="{{ author.linkedin_url }}" target="_blank" class="btn btn-sm btn-outline-secondary">LinkedIn</a>{% endif %}
+          {% if author.github_url %}<a href="{{ author.github_url }}" target="_blank" class="btn btn-sm btn-outline-secondary">GitHub</a>{% endif %}
+        </div>
+        {% if current_user.is_authenticated and current_user.id == author.id %}
+        <a href="{{ url_for('author.edit_profile') }}" class="btn btn-primary mt-3">Edit Profile</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <h5 class="mb-3">Posts by {{ author.username }}</h5>
+    {% for post in posts %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title"><a href="{{ url_for('posts.view_post', post_id=post.id) }}">{{ post.title }}</a></h5>
+          <p class="card-text">{{ post.summary or post.content[:160] }}...</p>
+          <small class="text-muted">{{ post.created_at.strftime('%b %d, %Y') }}</small>
+        </div>
+      </div>
+    {% else %}
+      <p>No posts yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+

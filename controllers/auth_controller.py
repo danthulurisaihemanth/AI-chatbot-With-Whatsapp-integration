@@ -74,7 +74,6 @@ def register_user(form):
     db.session.commit()
     return user.to_dict()
 
-
 def login_user(form):
     user = User.query.filter_by(email=form.email.data).first()
     if not user or not user.check_password(form.password.data):

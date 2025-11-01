@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<h3>Edit Profile</h3>
+<form method="POST">
+  <div class="mb-3">
+    <label class="form-label">Bio</label>
+    <textarea name="bio" class="form-control" rows="4">{{ author.bio or '' }}</textarea>
+  </div>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Avatar URL</label>
+      <input type="url" name="avatar_url" class="form-control" value="{{ author.avatar_url or '' }}"/>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Website</label>
+      <input type="url" name="website_url" class="form-control" value="{{ author.website_url or '' }}"/>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Twitter</label>
+      <input type="url" name="twitter_url" class="form-control" value="{{ author.twitter_url or '' }}"/>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label">LinkedIn</label>
+      <input type="url" name="linkedin_url" class="form-control" value="{{ author.linkedin_url or '' }}"/>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label">GitHub</label>
+      <input type="url" name="github_url" class="form-control" value="{{ author.github_url or '' }}"/>
+    </div>
+  </div>
+  <button class="btn btn-primary" type="submit">Save</button>
+  <a class="btn btn-secondary" href="{{ url_for('author.profile', username=current_user.username) }}">Cancel</a>
+</form>
+{% endblock %}
+
+

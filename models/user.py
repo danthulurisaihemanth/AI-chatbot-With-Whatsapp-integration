@@ -16,7 +16,18 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
 
+    # Profile fields
+    bio = db.Column(db.Text)
+    avatar_url = db.Column(db.String(255))
+    website_url = db.Column(db.String(255))
+    twitter_url = db.Column(db.String(255))
+    linkedin_url = db.Column(db.String(255))
+    github_url = db.Column(db.String(255))
+
     posts = db.relationship('Post', backref='author', lazy='dynamic', cascade='all, delete-orphan')
+    comments = db.relationship('Comment', backref='author', lazy='dynamic', cascade='all, delete-orphan')
+    likes = db.relationship('Like', backref='user', lazy='dynamic', cascade='all, delete-orphan')
+    bookmarks = db.relationship('Bookmark', backref='user', lazy='dynamic', cascade='all, delete-orphan')
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -43,7 +54,13 @@ class User(UserMixin, db.Model):
             'username': self.username,
             'email': self.email,
             'role': self.role,
-            'created_at': self.created_at.isoformat()
+            'created_at': self.created_at.isoformat(),
+            'bio': self.bio,
+            'avatar_url': self.avatar_url,
+            'website_url': self.website_url,
+            'twitter_url': self.twitter_url,
+            'linkedin_url': self.linkedin_url,
+            'github_url': self.github_url
         }
 
     def __repr__(self):
@@ -51,4 +68,3 @@ class User(UserMixin, db.Model):
     
     def is_admin(self):
         return self.role == 'admin'
-

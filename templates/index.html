@@ -10,8 +10,24 @@
         </h1>
         <p class="lead">Discover amazing content from our community of writers.</p>
 
+        {% if featured_posts %}
+        <h2>Featured</h2>
+        <div class="row">
+          {% for post in featured_posts %}
+          <div class="col-md-6 mb-3">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title"><a href="{{ url_for('posts.view_post', post_id=post.id) }}">{{ post.title }}</a></h5>
+                <p class="card-text">{{ post.summary or post.content[:140] }}...</p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
         <h2>Latest Posts</h2>
-        {% for post in posts %}
+        {% for post in latest_posts %}
             <div class="card mb-3">
                 <div class="card-body">
                     <h5 class="card-title">
@@ -44,6 +60,28 @@
                     <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Sign Up</a>
                     <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Login</a>
                 {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header"><h5>Trending</h5></div>
+            <ul class="list-group list-group-flush">
+                {% for post in trending_posts %}
+                <li class="list-group-item"><a href="{{ url_for('posts.view_post', post_id=post.id) }}">{{ post.title }}</a></li>
+                {% else %}
+                <li class="list-group-item text-muted">No trending posts</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header"><h5>Categories</h5></div>
+            <div class="list-group list-group-flush">
+                {% for c in categories %}
+                <a class="list-group-item list-group-item-action" href="{{ url_for('taxonomy.category_page', slug=c.slug) }}">{{ c.name }}</a>
+                {% else %}
+                <div class="list-group-item text-muted">No categories</div>
+                {% endfor %}
             </div>
         </div>
     </div>

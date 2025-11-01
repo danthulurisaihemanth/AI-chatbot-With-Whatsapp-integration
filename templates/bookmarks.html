@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Posts{% endblock %}
+
+{% block content %}
+<h3>Saved Posts</h3>
+<div class="row">
+  {% for post in posts %}
+  <div class="col-md-6 col-lg-4 mb-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title"><a href="{{ url_for('posts.view_post', post_id=post.id) }}">{{ post.title }}</a></h5>
+        <p class="card-text">{{ post.summary or post.content[:140] }}...</p>
+        <small class="text-muted">{{ post.created_at.strftime('%b %d, %Y') }}</small>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p>You haven't saved any posts yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+
