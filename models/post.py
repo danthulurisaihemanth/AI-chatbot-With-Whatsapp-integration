@@ -14,7 +14,8 @@ class Post(db.Model):
     views = db.Column(db.Integer, default=0)
     featured = db.Column(db.Boolean, default=False)
     reading_time_minutes = db.Column(db.Integer)
-    
+    cover_image = db.Column(db.String(500))
+
     category_id = db.Column(db.Integer, db.ForeignKey('category.id'))
 
     category = db.relationship('Category', backref=db.backref('posts', lazy='dynamic'))
@@ -41,6 +42,7 @@ class Post(db.Model):
             'views': self.views,
             'featured': self.featured,
             'reading_time_minutes': self.reading_time_minutes,
+            'cover_image': self.cover_image,
             'category': self.category.name if self.category else None
         }
     

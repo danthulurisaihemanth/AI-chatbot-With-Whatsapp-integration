@@ -1,28 +1,63 @@
 {% extends "base.html" %}
-
 {% block title %}Contact - BlogiVerse{% endblock %}
 
 {% block content %}
-<h3>Contact Us</h3>
-<form method="POST">
-  {{ form.hidden_tag() }}
-  <div class="mb-3">
-    {{ form.name.label(class='form-label') }}
-    {{ form.name(class='form-control') }}
-    {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold"><i class="fas fa-envelope me-2" style="color:#6c63ff;"></i>Get in Touch</h2>
+      <p class="text-muted">Have a question, suggestion, or just want to say hello? We'd love to hear from you.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              {{ form.name.label(class="form-label fw-semibold") }}
+              {{ form.name(class="form-control", placeholder="Your name") }}
+              {% for e in form.name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.email.label(class="form-label fw-semibold") }}
+              {{ form.email(class="form-control", placeholder="your@email.com") }}
+              {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="mb-3">
+            {{ form.message.label(class="form-label fw-semibold") }}
+            {{ form.message(class="form-control", rows=6, placeholder="Write your message here...") }}
+            {% for e in form.message.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          {{ form.submit(class="btn btn-primary px-4") }}
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-3">
+      <div class="col-md-4 text-center">
+        <div class="card p-3">
+          <i class="fas fa-envelope fa-2x mb-2" style="color:#6c63ff;"></i>
+          <div class="fw-semibold small">Email</div>
+          <small class="text-muted">hello@blogiverse.com</small>
+        </div>
+      </div>
+      <div class="col-md-4 text-center">
+        <div class="card p-3">
+          <i class="fab fa-twitter fa-2x mb-2" style="color:#1da1f2;"></i>
+          <div class="fw-semibold small">Twitter</div>
+          <small class="text-muted">@blogiverse</small>
+        </div>
+      </div>
+      <div class="col-md-4 text-center">
+        <div class="card p-3">
+          <i class="fab fa-github fa-2x mb-2"></i>
+          <div class="fw-semibold small">GitHub</div>
+          <small class="text-muted">github.com/blogiverse</small>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="mb-3">
-    {{ form.email.label(class='form-label') }}
-    {{ form.email(class='form-control') }}
-    {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-  </div>
-  <div class="mb-3">
-    {{ form.message.label(class='form-label') }}
-    {{ form.message(class='form-control', rows=5) }}
-    {% for e in form.message.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-  </div>
-  {{ form.submit(class='btn btn-primary') }}
-  <a href="{{ url_for('site.about') }}" class="btn btn-outline-secondary">About</a>
+</div>
 {% endblock %}
-
-

@@ -1,40 +1,71 @@
 {% extends "base.html" %}
 {% block title %}Edit Post - BlogiVerse{% endblock %}
-
 {% block content %}
-<div class="container">
-    <h2 class="mb-4 animated-heading">✏️ Edit Post</h2>
-
-    <form method="POST">
-        {{ form.hidden_tag() }}
-
-        <div class="mb-3">
-            {{ form.title.label(class="form-label") }}
-            {{ form.title(class="form-control", placeholder="Enter title") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.summary.label(class="form-label") }}
-            {{ form.summary(class="form-control", placeholder="Short summary...") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.content.label(class="form-label") }}
-            {{ form.content(class="form-control", rows=6, placeholder="Write your full blog here...") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.tags.label(class="form-label") }}
-            {{ form.tags(class="form-control", placeholder="e.g., Python, Flask") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.status.label(class="form-label") }}
-            {{ form.status(class="form-select") }}
-        </div>
-
-        <button type="submit" class="btn btn-primary">💾 Update Post</button>
-        <a href="{{ url_for('posts.view_post', post_id=post.id) }}" class="btn btn-secondary">↩ Back</a>
-    </form>
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0"><i class="fas fa-edit me-2" style="color:#6c63ff;"></i>Edit Post</h2>
+      <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+    </div>
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Title *</label>
+            <input type="text" name="title" class="form-control form-control-lg" value="{{ post.title }}" required/>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Category</label>
+              <select name="category_id" class="form-select">
+                <option value="0">— No Category —</option>
+                {% for c in categories %}
+                  <option value="{{ c.id }}" {{ 'selected' if c.id == post.category_id else '' }}>{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Status</label>
+              <select name="status" class="form-select">
+                <option value="draft" {{ 'selected' if post.status == 'draft' else '' }}>Draft</option>
+                <option value="published" {{ 'selected' if post.status == 'published' else '' }}>Published</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Cover Image URL</label>
+            <input type="url" name="cover_image" class="form-control" value="{{ post.cover_image or '' }}"/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Summary</label>
+            <textarea name="summary" class="form-control" rows="2">{{ post.summary or '' }}</textarea>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Content *</label>
+            <textarea name="content" id="postContent" class="form-control" rows="16" required>{{ post.content }}</textarea>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Tags</label>
+            <input type="text" name="tags" class="form-control" value="{{ post.tags or '' }}" placeholder="python, flask"/>
+          </div>
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Save Changes</button>
+            <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-outline-secondary">Discard</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+  tinymce.init({
+    selector: '#postContent',
+    plugins: 'anchor autolink charmap codesample image link lists media searchreplace table visualblocks wordcount',
+    toolbar: 'undo redo | blocks | bold italic underline | link image | numlist bullist | codesample | removeformat',
+    height: 500,
+  });
+</script>
 {% endblock %}

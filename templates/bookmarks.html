@@ -1,24 +1,40 @@
 {% extends "base.html" %}
-
-{% block title %}Saved Posts{% endblock %}
-
+{% block title %}Saved Posts - BlogiVerse{% endblock %}
 {% block content %}
-<h3>Saved Posts</h3>
-<div class="row">
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="fas fa-bookmark me-2" style="color:#ef4444;"></i>Saved Posts</h2>
+  <span class="badge bg-secondary">{{ posts | length }}</span>
+</div>
+{% if posts %}
+<div class="row g-3">
   {% for post in posts %}
-  <div class="col-md-6 col-lg-4 mb-4">
-    <div class="card h-100">
-      <div class="card-body">
-        <h5 class="card-title"><a href="{{ url_for('posts.view_post', post_id=post.id) }}">{{ post.title }}</a></h5>
-        <p class="card-text">{{ post.summary or post.content[:140] }}...</p>
-        <small class="text-muted">{{ post.created_at.strftime('%b %d, %Y') }}</small>
+  {% set author = get_author(post.author_id) %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card post-card h-100">
+      {% if post.cover_image %}
+        <img src="{{ post.cover_image }}" class="cover-img" alt="{{ post.title }}"/>
+      {% else %}
+        <div class="cover-placeholder"><i class="fas fa-file-alt"></i></div>
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title"><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></h5>
+        <p class="card-text flex-grow-1">{{ (post.summary or post.content[:120]) | striptags }}...</p>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <small class="meta">{{ author.username }}</small>
+          <small class="meta">{{ post.created_at.strftime('%b %d, %Y') }}</small>
+        </div>
+        <form action="{{ url_for('toggle_bookmark', post_id=post.id) }}" method="POST" class="mt-2">
+          <button class="btn btn-sm btn-outline-danger w-100" type="submit"><i class="fas fa-bookmark me-1"></i>Remove Bookmark</button>
+        </form>
       </div>
     </div>
   </div>
-  {% else %}
-  <p>You haven't saved any posts yet.</p>
   {% endfor %}
 </div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="fas fa-bookmark fa-3x mb-3 d-block" style="opacity:.3;"></i>
+  <p>No saved posts yet. <a href="{{ url_for('all_posts') }}">Browse posts</a> and bookmark ones you like.</p>
+</div>
+{% endif %}
 {% endblock %}
-
-

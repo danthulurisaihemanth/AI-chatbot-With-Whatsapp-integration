@@ -1,112 +1,104 @@
 {% extends "base.html" %}
+{% block title %}Admin Dashboard - BlogiVerse{% endblock %}
 {% block content %}
-  <h2>Admin Dashboard</h2>
-  <div class="row mb-4">
-    <div class="col-md-3">
-      <div class="card text-center">
-        <div class="card-body">
-          <div class="h2">{{ users|length }}</div>
-          <div class="text-muted">Users</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-center">
-        <div class="card-body">
-          <div class="h2">{{ posts|length }}</div>
-          <div class="text-muted">Posts</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-center">
-        <div class="card-body">
-          <div class="h2">{{ posts|selectattr('status','equalto','published')|list|length }}</div>
-          <div class="text-muted">Published</div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-center">
-        <div class="card-body">
-          <div class="h2">{{ posts|map(attribute='views')|sum }}</div>
-          <div class="text-muted">Total Views</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="row mb-4">
-    <div class="col-md-8">
-      <div class="card">
-        <div class="card-header">Posts by Day (last 14)</div>
-        <div class="card-body">
-          <canvas id="postsByDay"></canvas>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="card h-100">
-        <div class="card-header">Top Authors by Views</div>
-        <ul class="list-group list-group-flush">
-          {% for a in top_authors %}
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            <span>{{ a.username }}</span>
-            <span class="badge bg-primary rounded-pill">{{ a.views }}</span>
-          </li>
-          {% else %}
-          <li class="list-group-item text-muted">No data</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  </div>
-  <h3>Users</h3>
-  <ul>
-    {% for user in users %}
-      <li>{{ user.username }} ({{ user.role }})</li>
-    {% endfor %}
-  </ul>
-  <h3>Posts</h3>
-  <ul>
-    {% for post in posts %}
-      <li>{{ post.title }} by {{ post.author.username }}</li>
-    {% endfor %}
-  </ul>
-{% endblock %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0"><i class="fas fa-shield-alt me-2 text-warning"></i>Admin Dashboard</h2>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">My Dashboard</a>
+</div>
 
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card"><div class="stat-number">{{ users | length }}</div><div class="stat-label">Users</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card"><div class="stat-number">{{ posts | length }}</div><div class="stat-label">Total Posts</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card"><div class="stat-number" style="color:#22c55e;">{{ posts | selectattr('status', 'equalto', 'published') | list | length }}</div><div class="stat-label">Published</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card"><div class="stat-number" style="color:#ef4444;">{{ posts | map(attribute='views') | sum }}</div><div class="stat-label">Total Views</div></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="fas fa-chart-line me-2" style="color:#6c63ff;"></i>Posts Activity</div>
+      <div class="card-body"><canvas id="postsByDay" height="100"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="fas fa-trophy me-2" style="color:#f59e0b;"></i>Top Authors by Views</div>
+      <ul class="list-group list-group-flush">
+        {% for a in top_authors %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">{{ a.username }}</span>
+          <span class="badge rounded-pill" style="background:rgba(108,99,255,.1);color:#6c63ff;"><i class="fas fa-eye me-1"></i>{{ a.views }}</span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted small">No data yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header fw-semibold"><i class="fas fa-users me-2"></i>All Users ({{ users | length }})</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td><a href="{{ url_for('author_profile', username=user.username) }}" class="fw-semibold text-decoration-none">{{ user.username }}</a></td>
+          <td><small class="text-muted">{{ user.email }}</small></td>
+          <td><span class="badge {{ 'bg-warning text-dark' if user.role == 'admin' else 'bg-secondary' }}">{{ user.role.title() }}</span></td>
+          <td><span class="badge {{ 'bg-success' if user.is_active else 'bg-danger' }}">{{ 'Active' if user.is_active else 'Inactive' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header fw-semibold"><i class="fas fa-file-alt me-2"></i>All Posts ({{ posts | length }})</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Title</th><th>Status</th><th>Views</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for post in posts %}
+        <tr>
+          <td><a href="{{ url_for('view_post', post_id=post.id) }}" class="text-decoration-none">{{ post.title | truncate(60) }}</a></td>
+          <td><span class="badge {{ 'bg-success' if post.status == 'published' else 'bg-warning text-dark' }}">{{ post.status.title() }}</span></td>
+          <td><small><i class="fas fa-eye me-1 text-muted"></i>{{ post.views }}</small></td>
+          <td><small class="text-muted">{{ post.created_at.strftime('%b %d, %Y') }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script type="application/json" id="postsByDayData">{"labels": {{ posts_by_day_labels|tojson }}, "counts": {{ posts_by_day_counts|tojson }}}</script>
 <script>
   const ctx = document.getElementById('postsByDay');
   if (ctx) {
-    const raw = document.getElementById('postsByDayData');
-    let labels = [];
-    let counts = [];
-    try {
-      const parsed = JSON.parse(raw.textContent || '{}');
-      labels = Array.isArray(parsed.labels) ? parsed.labels : [];
-      counts = Array.isArray(parsed.counts) ? parsed.counts : [];
-    } catch (e) {}
     new Chart(ctx, {
-      type: 'line',
+      type: 'bar',
       data: {
-        labels: labels,
-        datasets: [{
-          label: 'Posts',
-          data: counts,
-          borderColor: '#0d6efd',
-          backgroundColor: 'rgba(13, 110, 253, 0.2)',
-          tension: 0.3,
-          fill: true
-        }]
+        labels: {{ posts_by_day_labels | tojson }},
+        datasets: [{ label: 'Posts', data: {{ posts_by_day_counts | tojson }}, backgroundColor: 'rgba(108,99,255,0.6)', borderRadius: 6 }]
       },
-      options: {
-        responsive: true,
-        scales: {
-          y: { beginAtZero: true, precision: 0 }
-        }
-      }
+      options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
     });
   }
 </script>

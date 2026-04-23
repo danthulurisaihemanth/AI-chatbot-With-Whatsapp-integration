@@ -1,0 +1,11 @@
+groups:
+- name: blog-alerts
+  rules:
+  - alert: BlogTrafficDetected
+    expr: rate(request_count_total[1m]) > 0
+    for: 15s
+    labels:
+      severity: warning
+    annotations:
+      summary: "Traffic detected on blog application"
+      description: "Blog app is receiving requests."

@@ -1,10 +1,67 @@
 {% extends "base.html" %}
-
 {% block title %}About - BlogiVerse{% endblock %}
 
 {% block content %}
-<h3>About</h3>
-<p>BlogiVerse is a community-driven platform for writers and readers. Share your ideas, discover new perspectives, and connect with authors.</p>
+<div class="about-hero">
+  <h1 class="fw-bold mb-3"><i class="fas fa-feather-alt me-3"></i>About BlogiVerse</h1>
+  <p class="lead mb-0" style="opacity:.9;">A community-driven platform where ideas meet readers.</p>
+</div>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card h-100 text-center p-3">
+      <div class="feature-icon mx-auto"><i class="fas fa-pen-nib"></i></div>
+      <h5 class="fw-bold">Write Freely</h5>
+      <p class="text-muted small">Publish articles, tutorials, stories, and opinions with a rich text editor and full formatting support.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 text-center p-3">
+      <div class="feature-icon mx-auto"><i class="fas fa-users"></i></div>
+      <h5 class="fw-bold">Build Community</h5>
+      <p class="text-muted small">Connect with readers through comments, likes, and bookmarks. Follow authors and discover new voices.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 text-center p-3">
+      <div class="feature-icon mx-auto"><i class="fas fa-chart-line"></i></div>
+      <h5 class="fw-bold">Track Growth</h5>
+      <p class="text-muted small">Monitor your post views, engagement, and audience growth with a personal dashboard and analytics.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 align-items-center mb-5">
+  <div class="col-md-6">
+    <h3 class="fw-bold mb-3">Our Mission</h3>
+    <p class="text-muted">BlogiVerse was built to give every writer a professional home for their ideas — without the noise. We believe great writing deserves a great platform: clean, fast, and focused on content.</p>
+    <p class="text-muted">Whether you're a developer sharing tutorials, a writer publishing essays, or a professional building a personal brand, BlogiVerse gives you the tools to reach your audience.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary mt-2"><i class="fas fa-user-plus me-2"></i>Join for Free</a>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4" style="background:linear-gradient(135deg,rgba(108,99,255,.05),rgba(255,101,132,.05));border-color:rgba(108,99,255,.2);">
+      <h5 class="fw-bold mb-3">Platform Features</h5>
+      <ul class="list-unstyled mb-0">
+        {% for feature in [
+          ('fas fa-check-circle text-success', 'Rich text editor with media support'),
+          ('fas fa-check-circle text-success', 'Categories, tags & full-text search'),
+          ('fas fa-check-circle text-success', 'Nested comments & reactions'),
+          ('fas fa-check-circle text-success', 'Bookmarks & reading lists'),
+          ('fas fa-check-circle text-success', 'Author profiles with social links'),
+          ('fas fa-check-circle text-success', 'Newsletter subscriptions'),
+          ('fas fa-check-circle text-success', 'RSS feed & SEO sitemap'),
+          ('fas fa-check-circle text-success', 'REST API for developers'),
+        ] %}
+        <li class="mb-2"><i class="{{ feature[0] }} me-2"></i>{{ feature[1] }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="text-center py-4" style="background:linear-gradient(135deg,#6c63ff,#ff6584);border-radius:12px;color:white;">
+  <h4 class="fw-bold mb-2">Ready to start writing?</h4>
+  <p class="mb-3" style="opacity:.9;">Join thousands of writers sharing their ideas on BlogiVerse.</p>
+  <a href="{{ url_for('auth.register') }}" class="btn btn-light fw-semibold px-4">Get Started Free</a>
+</div>
 {% endblock %}
-
-

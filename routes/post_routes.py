@@ -4,11 +4,18 @@ from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from models.post import Post
 from models.user import User
 from models.engagement import Comment, Like, Bookmark
+from models.taxonomies import Category
 from forms.auth_forms import PostForm
-from extensions import db
+from extensions import db, csrf
 from utils import send_new_post_notifications
 
 posts_bp = Blueprint('posts', __name__, url_prefix='/posts')
+
+
+def _populate_form_choices(form):
+    """Populate category choices from DB."""
+    categories = Category.query.order_by(Category.name).all()
+    form.category_id.choices = [(0, '— No Category —')] + [(c.id, c.name) for c in categories]
 
 # ------------------------
 # WEB ROUTES
@@ -18,21 +25,28 @@ posts_bp = Blueprint('posts', __name__, url_prefix='/posts')
 @login_required
 def create_post():
     form = PostForm()
+    _populate_form_choices(form)
     if form.validate_on_submit():
+        cat_id = form.category_id.data if form.category_id.data else None
         post = Post(
             title=form.title.data,
             content=form.content.data,
             summary=form.summary.data,
             tags=form.tags.data,
             status=form.status.data,
+            cover_image=form.cover_image.data or None,
+            category_id=cat_id if cat_id != 0 else None,
             author_id=current_user.id
         )
+        # Auto-calculate reading time
+        words = len(post.content.split())
+        post.reading_time_minutes = max(1, words // 200)
         db.session.add(post)
         db.session.commit()
         if post.status == 'published':
             send_new_post_notifications(post)
         flash('Post created successfully!', 'success')
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('posts.view_post', post_id=post.id))
     return render_template('create_post.html', form=form)
 
 
@@ -85,15 +99,20 @@ def view_post(post_id):
 @login_required
 def edit_post(post_id):
     post = Post.query.get_or_404(post_id)
-    if post.author_id != current_user.id:
+    if post.author_id != current_user.id and current_user.role != 'admin':
         abort(403)
     form = PostForm(obj=post)
+    _populate_form_choices(form)
     if form.validate_on_submit():
         post.title = form.title.data
         post.content = form.content.data
         post.summary = form.summary.data
         post.tags = form.tags.data
         post.status = form.status.data
+        post.cover_image = form.cover_image.data or None
+        post.category_id = form.category_id.data if form.category_id.data != 0 else None
+        words = len(post.content.split())
+        post.reading_time_minutes = max(1, words // 200)
         db.session.commit()
         if post.status == 'published':
             send_new_post_notifications(post)
@@ -103,6 +122,7 @@ def edit_post(post_id):
 
 
 @posts_bp.route('/<int:post_id>/delete', methods=['POST'])
+@csrf.exempt
 @login_required
 def delete_post(post_id):
     post = Post.query.get_or_404(post_id)

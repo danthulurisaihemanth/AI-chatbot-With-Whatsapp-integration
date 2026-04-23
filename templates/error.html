@@ -1,13 +1,20 @@
 {% extends "base.html" %}
-
 {% block title %}{{ error }} - BlogiVerse{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 text-center">
-        <h1 class="display-4">{{ error }}</h1>
-        <p class="lead">{{ message }}</p>
-        <a href="{{ url_for('index') }}" class="btn btn-primary">Go Home</a>
-    </div>
+<div class="error-page">
+  <div class="error-code">
+    {% if '404' in error %}404
+    {% elif '403' in error %}403
+    {% elif '500' in error %}500
+    {% else %}<i class="fas fa-exclamation-triangle" style="font-size:5rem;"></i>
+    {% endif %}
+  </div>
+  <h2 class="fw-bold mt-3">{{ error }}</h2>
+  <p class="error-msg">{{ message }}</p>
+  <div class="d-flex gap-3 justify-content-center">
+    <a href="{{ url_for('index') }}" class="btn btn-primary px-4"><i class="fas fa-home me-2"></i>Go Home</a>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary px-4"><i class="fas fa-arrow-left me-2"></i>Go Back</a>
+  </div>
 </div>
 {% endblock %}

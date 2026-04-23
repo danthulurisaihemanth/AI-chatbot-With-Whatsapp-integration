@@ -1,339 +1,152 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{% block title %}BlogiVerse{% endblock %}</title>
   {% block meta %}
   <meta name="description" content="{% block meta_description %}Read and share great articles on BlogiVerse{% endblock %}">
-  <meta name="keywords" content="{% block meta_keywords %}blog, articles, writing{% endblock %}">
+  <link rel="canonical" href="{{ request.url }}"/>
+  <meta property="og:site_name" content="BlogiVerse">
+  <meta property="og:image" content="{{ url_for('static', filename='images/blog-wallpaper.jpeg', _external=True) }}">
+  <meta name="twitter:card" content="summary_large_image">
   {% endblock %}
-
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <meta name="theme-color" content="#6c63ff"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background-image: url("{{ url_for('static', filename='images/blog-wallpaper.jpeg') }}");
-      background-size: cover;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-      background-position: center;
-    }
-
-    /* Subtle dark page overlay to improve readability */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.35);
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* 🔦 Laser Background */
-    .laser-overlay::before {
-      content: '';
-      position: fixed;
-      top: -100%;
-      left: 0;
-      width: 100%;
-      height: 200%;
-      background: linear-gradient(
-        120deg,
-        rgba(255, 0, 0, 0.05),
-        rgba(0, 255, 255, 0.15),
-        rgba(255, 0, 0, 0.05)
-      );
-      pointer-events: none;
-      animation: laser-sweep 5s linear infinite;
-      z-index: 0;
-      mix-blend-mode: screen;
-      opacity: 0.15;
-    }
-
-    @keyframes laser-sweep {
-      0% { top: -100%; }
-      100% { top: 100%; }
-    }
-
-    /* 🌀 Navbar Animation */
-    .navbar-animated {
-      animation: slideDown 0.6s ease-out;
-      position: relative;
-      z-index: 1;
-    }
-
-    @keyframes slideDown {
-      from { transform: translateY(-100%); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    /* 🌈 Animated Gradient Navbar */
-    .custom-navbar {
-      background: linear-gradient(270deg, #0f0c29, #302b63, #24243e);
-      background-size: 600% 600%;
-      animation: gradientAnimation 15s ease infinite;
-      backdrop-filter: blur(8px);
-    }
-
-    @keyframes gradientAnimation {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .content-container {
-      background-color: rgba(255, 255, 255, 0.96);
-      border-radius: 10px;
-      padding: 1.25rem 1.25rem 1.5rem;
-      margin-top: 1rem;
-      animation: fadeInMain 0.5s ease;
-      position: relative;
-      z-index: 1;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-    }
-
-    @keyframes fadeInMain {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .alert {
-      animation: fadeInAlert 0.4s ease;
-    }
-
-    @keyframes fadeInAlert {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    /* 🎯 Glitch & Animation for Brand */
-    .brand-hover {
-      display: inline-block;
-      transition: transform 0.4s ease, text-shadow 0.4s ease;
-      cursor: pointer;
-    }
-
-    .brand-hover:hover {
-      transform: scale(1.2);
-      text-shadow: 0 0 10px #fff, 0 0 20px #0ff, 0 0 30px #f0f;
-    }
-
-    .drop-dance {
-      animation: dropFromTop 1s ease-out, dance 1s 1s ease-in-out infinite;
-      display: inline-block;
-    }
-
-    @keyframes dropFromTop {
-      0% { transform: translateY(-200px); opacity: 0; }
-      100% { transform: translateY(0); opacity: 1; }
-    }
-
-    @keyframes dance {
-      0%, 100% { transform: rotate(0deg); }
-      20% { transform: rotate(-5deg); }
-      40% { transform: rotate(5deg); }
-      60% { transform: rotate(-3deg); }
-      80% { transform: rotate(3deg); }
-    }
-
-    .glitch-text {
-      position: relative;
-      color: white;
-      animation: glitch-anim 2s infinite;
-      text-shadow: 2px 0 red, -2px 0 blue;
-    }
-
-    .glitch-text::before,
-    .glitch-text::after {
-      content: attr(data-text);
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      overflow: hidden;
-      background: transparent;
-      color: white;
-    }
-
-    .glitch-text::before {
-      text-shadow: -2px 0 red;
-      animation: glitch-anim-before 2s infinite;
-    }
-
-    .glitch-text::after {
-      text-shadow: 2px 0 blue;
-      animation: glitch-anim-after 2s infinite;
-    }
-
-    @keyframes glitch-anim {
-      0%, 100% { transform: none; }
-      20% { transform: skew(-5deg); }
-      40% { transform: skew(5deg); }
-      60% { transform: none; }
-      80% { transform: translate(2px, -2px); }
-    }
-
-    @keyframes glitch-anim-before {
-      50% { clip-path: inset(10% 0 85% 0); transform: translate(-2px, -2px); }
-    }
-
-    @keyframes glitch-anim-after {
-      50% { clip-path: inset(85% 0 10% 0); transform: translate(2px, 2px); }
-    }
-
-    /* 🌟 Nav Links Selection Effect */
-    .nav-link {
-      position: relative;
-      color: #fff !important;
-      transition: all 0.3s ease;
-      padding: 0.5rem 1rem;
-    }
-
-    .nav-link::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      width: 0;
-      height: 2px;
-      background-color: #ff00c8;
-      transition: width 0.3s ease, left 0.3s ease;
-    }
-
-    .nav-link:hover::after {
-      width: 100%;
-      left: 0;
-    }
-
-    .nav-link:hover {
-      transform: scale(1.1) translateY(-2px);
-      color: #ff00c8 !important;
-      text-shadow: 0 0 10px #fff, 0 0 20px #ff00c8;
-      z-index: 1;
-    }
-
-    .nav-link:active {
-      transform: scale(0.98);
-    }
-  </style>
-
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
   {% block styles %}{% endblock %}
 </head>
 <body>
-  <div id="readingProgress" style="position:fixed;top:0;left:0;height:4px;width:0;background:#ff00c8;z-index:1050;"></div>
   <script>
-    const theme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-bs-theme', theme);
+    const _t = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-bs-theme', _t);
   </script>
-  <div class="laser-overlay">
-    <nav class="navbar navbar-expand-lg custom-navbar navbar-animated">
-      <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
-          <i class="fas fa-feather-alt fa-lg text-white"></i>
-          <span class="fw-bold text-white brand-hover drop-dance glitch-text" data-text="BlogiVerse">BlogiVerse</span>
-        </a>
-        <form class="d-none d-md-flex ms-auto me-3" role="search" action="{{ url_for('posts.all_posts') }}" method="get">
-          <input class="form-control form-control-sm" type="search" placeholder="Search..." aria-label="Search" name="q" value="{{ request.args.get('q', '') }}">
+
+  <div id="readingProgress" style="position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#6c63ff,#ff6584);z-index:1060;transition:width .1s;"></div>
+
+  <nav class="navbar navbar-expand-lg sticky-top shadow-sm" style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);backdrop-filter:blur(10px);">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-bold fs-4" href="{{ url_for('index') }}">
+        <i class="fas fa-feather-alt text-white"></i>
+        <span>Blogi<span style="color:#c9b8ff;">Verse</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon" style="filter:invert(1);"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMain">
+        <form class="d-flex ms-auto me-3 my-2 my-lg-0" role="search" action="{{ url_for('all_posts') }}" method="get">
+          <div class="input-group input-group-sm">
+            <input class="form-control" type="search" placeholder="Search posts..." name="q" value="{{ request.args.get('q', '') }}" aria-label="Search"/>
+            <button class="btn btn-outline-light" type="submit"><i class="fas fa-search"></i></button>
+          </div>
         </form>
-        <div class="navbar-nav align-items-center">
-          <a class="nav-link" href="{{ url_for('posts.all_posts') }}">All Blogs</a>
-          <a class="nav-link" href="{{ url_for('taxonomy.list_categories') }}">Categories</a>
-          <a class="nav-link" href="{{ url_for('taxonomy.list_tags') }}">Tags</a>
-          <a class="nav-link" href="{{ url_for('site.about') }}">About</a>
-          <a class="nav-link" href="{{ url_for('site.contact') }}">Contact</a>
-          {% if current_user.is_authenticated %}
-            <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
-            <a class="nav-link" href="{{ url_for('engagement.list_bookmarks') }}">Saved</a>
-            <a class="nav-link" href="{{ url_for('posts.create_post') }}">Create Post</a>
-            {% if current_user.role == 'admin' %}
-              <a class="nav-link text-warning" href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
-            {% endif %}
-            <a class="nav-link" href="{{ url_for('auth.logout') }}">Logout ({{ current_user.username }})</a>
+        <ul class="navbar-nav align-items-lg-center gap-1">
+          <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('all_posts') }}">Blog</a></li>
+          <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('list_categories') }}">Categories</a></li>
+          <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('list_tags') }}">Tags</a></li>
+          <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('about') }}">About</a></li>
+          <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('contact') }}">Contact</a></li>
+          {% if current_user %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                <img src="{{ current_user.avatar_url or 'https://www.gravatar.com/avatar?d=mp&s=28' }}" width="28" height="28" class="rounded-circle" alt="{{ current_user.username }}"/>
+                {{ current_user.username }}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('create_post') }}"><i class="fas fa-pen me-2"></i>Write Post</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('list_bookmarks') }}"><i class="fas fa-bookmark me-2"></i>Saved Posts</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('author_profile', username=current_user.username) }}"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                {% if current_user.role == 'admin' %}
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item text-warning" href="{{ url_for('admin_dashboard') }}"><i class="fas fa-shield-alt me-2"></i>Admin Panel</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+              </ul>
+            </li>
           {% else %}
-            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
-            <a class="nav-link" href="{{ url_for('auth.register') }}">Register</a>
+            <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('login') }}">Login</a></li>
+            <li class="nav-item"><a class="btn btn-sm ms-1" style="background:#6c63ff;color:white;border-radius:8px;padding:.4rem .9rem;" href="{{ url_for('register') }}">Sign Up</a></li>
           {% endif %}
-          <button id="themeToggle" class="btn btn-sm btn-outline-light ms-2" type="button">
-            <i class="fas fa-moon"></i>
-          </button>
-        </div>
+          <li class="nav-item">
+            <button id="themeToggle" class="btn btn-sm btn-outline-light ms-1" type="button" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+          </li>
+        </ul>
       </div>
-    </nav>
-
-    <div class="container content-container">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          {% for category, message in messages %}
-            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
-              {{ message }}
-              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-          {% endfor %}
-        {% endif %}
-      {% endwith %}
-
-      {% block content %}{% endblock %}
     </div>
-    <footer class="mt-4 pt-4 pb-4" style="background: rgba(20,20,28,0.85); backdrop-filter: blur(3px);">
-      <div class="container text-white">
-        <div class="row g-4">
-          <div class="col-md-4">
-            <h5>BlogiVerse</h5>
-            <ul class="list-unstyled small">
-              <li><a class="text-decoration-none text-light" href="{{ url_for('site.about') }}">About</a></li>
-              <li><a class="text-decoration-none text-light" href="{{ url_for('site.contact') }}">Contact</a></li>
-              <li><a class="text-decoration-none text-light" href="#">Privacy Policy</a></li>
-              <li><a class="text-decoration-none text-light" href="#">Terms of Service</a></li>
-            </ul>
+  </nav>
+
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
           </div>
-          <div class="col-md-4">
-            <h5>Follow</h5>
-            <div class="d-flex gap-2">
-              <a class="btn btn-sm btn-outline-light" href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-              <a class="btn btn-sm btn-outline-light" href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-              <a class="btn btn-sm btn-outline-light" href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <h5>Newsletter</h5>
-            <form action="{{ url_for('site.subscribe') }}" method="POST" class="d-flex gap-2 align-items-stretch">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-              <input type="email" name="email" required class="form-control" placeholder="Your email"/>
-              <button class="btn btn-primary" type="submit">Subscribe</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </footer>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    // Reading progress bar
-    (function(){
-      const bar = document.getElementById('readingProgress');
-      const onScroll = () => {
-        const doc = document.documentElement;
-        const scrollTop = doc.scrollTop || document.body.scrollTop;
-        const scrollHeight = doc.scrollHeight - doc.clientHeight;
-        const percent = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
-        if (bar) { bar.style.width = percent + '%'; }
-      };
-      document.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-    })();
+  <main class="container py-4">{% block content %}{% endblock %}</main>
 
-    document.getElementById('themeToggle')?.addEventListener('click', function() {
-      const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
-      const next = current === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-bs-theme', next);
-      localStorage.setItem('theme', next);
-    });
-  </script>
+  <footer class="mt-5 pt-5 pb-4" style="background:linear-gradient(135deg,#0f0c29,#302b63);color:#cbd5e1;">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <h5 class="text-white fw-bold mb-3"><i class="fas fa-feather-alt me-2" style="color:#c9b8ff;"></i>BlogiVerse</h5>
+          <p class="small" style="color:#94a3b8;">A community-driven platform for writers and readers. Share ideas, discover perspectives, and connect with authors worldwide.</p>
+          <div class="d-flex gap-2 mt-3">
+            <a href="#" class="btn btn-sm btn-outline-light" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="btn btn-sm btn-outline-light" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="btn btn-sm btn-outline-light" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="{{ url_for('rss_xml') }}" class="btn btn-sm btn-outline-light" aria-label="RSS"><i class="fas fa-rss"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-2 col-6">
+          <h6 class="text-white fw-semibold mb-3">Explore</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-1"><a href="{{ url_for('all_posts') }}" style="color:#94a3b8;">All Posts</a></li>
+            <li class="mb-1"><a href="{{ url_for('list_categories') }}" style="color:#94a3b8;">Categories</a></li>
+            <li class="mb-1"><a href="{{ url_for('list_tags') }}" style="color:#94a3b8;">Tags</a></li>
+            <li class="mb-1"><a href="{{ url_for('about') }}" style="color:#94a3b8;">About Us</a></li>
+            <li class="mb-1"><a href="{{ url_for('contact') }}" style="color:#94a3b8;">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-2 col-6">
+          <h6 class="text-white fw-semibold mb-3">Legal</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-1"><a href="#" style="color:#94a3b8;">Privacy Policy</a></li>
+            <li class="mb-1"><a href="#" style="color:#94a3b8;">Terms of Service</a></li>
+            <li class="mb-1"><a href="{{ url_for('sitemap_xml') }}" style="color:#94a3b8;">Sitemap</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h6 class="text-white fw-semibold mb-3">Newsletter</h6>
+          <p class="small" style="color:#94a3b8;">Get the latest posts delivered to your inbox.</p>
+          <form action="{{ url_for('subscribe') }}" method="POST" class="d-flex gap-2">
+            <input type="email" name="email" required class="form-control form-control-sm" placeholder="your@email.com"/>
+            <button class="btn btn-sm" style="background:#6c63ff;color:white;white-space:nowrap;" type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <hr style="border-color:#2d2d44;margin-top:2rem;"/>
+      <div class="d-flex flex-wrap justify-content-between align-items-center" style="color:#64748b;font-size:.8rem;">
+        <span>&copy; 2025 BlogiVerse. All rights reserved.</span>
+        <span>Built with <i class="fas fa-heart" style="color:#ff6584;"></i> using Flask</span>
+      </div>
+    </div>
+  </footer>
+
+  <button id="backToTop" style="display:none;position:fixed;bottom:2rem;right:2rem;z-index:1050;width:42px;height:42px;border-radius:50%;background:#6c63ff;color:white;border:none;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(108,99,255,.4);cursor:pointer;" aria-label="Back to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

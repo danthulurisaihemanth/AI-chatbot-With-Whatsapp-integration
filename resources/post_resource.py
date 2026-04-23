@@ -2,24 +2,7 @@ from flask_restful import Resource, Api, reqparse, abort
 from models.post import Post
 from extensions import db
 from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
-from flask import Blueprint, flash, redirect, url_for, abort as flask_abort
-from flask_login import login_required, current_user
 
-posts_bp = Blueprint('posts', __name__, url_prefix='/posts')
-
-# Web route for deleting post
-@posts_bp.route('/<int:post_id>/delete', methods=['POST'])
-@login_required
-def delete_post(post_id):
-    post = Post.query.get_or_404(post_id)
-    if post.author_id != current_user.id and current_user.role != 'admin':
-        flask_abort(403)
-    db.session.delete(post)
-    db.session.commit()
-    flash('Post deleted successfully', 'success')
-    return redirect(url_for('dashboard'))
-
-# Request parser
 post_parser = reqparse.RequestParser()
 post_parser.add_argument('title', type=str, required=True, help='Title is required')
 post_parser.add_argument('content', type=str, required=True, help='Content is required')

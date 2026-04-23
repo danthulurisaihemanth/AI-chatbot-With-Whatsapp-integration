@@ -1,78 +1,73 @@
 {% extends "base.html" %}
-
-{% block title %}Create Post - BlogiVerse{% endblock %}
-
+{% block title %}Write a Post - BlogiVerse{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">
-                <h3>Create New Post</h3>
-            </div>
-            <div class="card-body">
-                <form method="POST">
-                    {{ form.hidden_tag() }}
-                    
-                    <div class="mb-3">
-                        {{ form.title.label(class="form-label") }}
-                        {{ form.title(class="form-control") }}
-                        {% if form.title.errors %}
-                            <div class="text-danger">
-                                {% for error in form.title.errors %}
-                                    <small>{{ error }}</small>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        {{ form.summary.label(class="form-label") }}
-                        {{ form.summary(class="form-control", placeholder="Brief summary of your post") }}
-                        {% if form.summary.errors %}
-                            <div class="text-danger">
-                                {% for error in form.summary.errors %}
-                                    <small>{{ error }}</small>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        {{ form.content.label(class="form-label") }}
-                        {{ form.content(class="form-control", rows="10") }}
-                        {% if form.content.errors %}
-                            <div class="text-danger">
-                                {% for error in form.content.errors %}
-                                    <small>{{ error }}</small>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        {{ form.tags.label(class="form-label") }}
-                        {{ form.tags(class="form-control", placeholder="tag1, tag2, tag3") }}
-                        {% if form.tags.errors %}
-                            <div class="text-danger">
-                                {% for error in form.tags.errors %}
-                                    <small>{{ error }}</small>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="mb-3">
-                        {{ form.status.label(class="form-label") }}
-                        {{ form.status(class="form-control") }}
-                    </div>
-                    
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Create Post</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+  <div class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0"><i class="fas fa-pen me-2" style="color:#6c63ff;"></i>Write a New Post</h2>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
     </div>
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Title *</label>
+            <input type="text" name="title" class="form-control form-control-lg" placeholder="Enter a compelling title..." required/>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Category</label>
+              <select name="category_id" class="form-select">
+                <option value="0">— No Category —</option>
+                {% for c in categories %}
+                  <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Status</label>
+              <select name="status" class="form-select">
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Cover Image URL</label>
+            <input type="url" name="cover_image" class="form-control" placeholder="https://example.com/image.jpg"/>
+            <div class="form-text">Paste a URL for the post cover image (optional).</div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Summary</label>
+            <textarea name="summary" class="form-control" rows="2" placeholder="A short summary shown in post cards..."></textarea>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Content *</label>
+            <textarea name="content" id="postContent" class="form-control" rows="16" placeholder="Write your post here... HTML is supported." required></textarea>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Tags</label>
+            <input type="text" name="tags" class="form-control" placeholder="python, flask, web-development"/>
+            <div class="form-text">Comma-separated tags.</div>
+          </div>
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-paper-plane me-2"></i>Publish Post</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Discard</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+  tinymce.init({
+    selector: '#postContent',
+    plugins: 'anchor autolink charmap codesample image link lists media searchreplace table visualblocks wordcount',
+    toolbar: 'undo redo | blocks | bold italic underline | link image | numlist bullist | codesample | removeformat',
+    height: 500,
+  });
+</script>
 {% endblock %}
